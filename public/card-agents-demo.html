@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Replay: vendor-eval-agent-03 — Attestify x402 Governed Run</title>
+  <meta name="description" content="Full replay of a governed agent payment run. See exactly how Attestify evaluated policy, blocked an out-of-policy request before spend, and produced a tamperproof audit artifact.">
+  <meta property="og:title" content="Governed agent replay — Attestify x402">
+  <meta property="og:description" content="See a real governed payment run: allowed request, blocked request, audit artifact. The payment never fired.">
+  <meta property="og:image" content="https://attestifyos.com/og-image.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@AttestifyOS">
+  <link rel="canonical" href="https://attestifyos.com/card-agents-demo">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ─── RESET & BASE ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      -webkit-text-size-adjust: none; text-size-adjust: none;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth; scroll-padding-top: 80px;
+    }
+    body {
+      min-height: 100dvh; line-height: 1.6;
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      color: var(--color-text); background-color: var(--color-bg);
+    }
+    img, picture, video, canvas, svg { display: block; max-width: 100%; }
+    input, button, textarea, select { font: inherit; color: inherit; }
+    h1,h2,h3,h4,h5,h6 { text-wrap: balance; line-height: 1.15; }
+    p,li { text-wrap: pretty; }
+    button { cursor: pointer; background: none; border: none; }
+    ul { list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    ::selection { background: oklch(from var(--color-primary) l c h / 0.25); color: var(--color-text); }
+    :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: 4px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+      }
+    }
+
+    /* ─── DESIGN TOKENS (identical to card-agents.html) ─── */
+    :root, [data-theme="light"] {
+      --color-bg:             #f7f6f2;
+      --color-surface:        #f9f8f5;
+      --color-surface-2:      #fbfbf9;
+      --color-surface-offset: #f0ede8;
+      --color-surface-dynamic:#e6e4df;
+      --color-divider:        #dcd9d5;
+      --color-border:         #d4d1ca;
+      --color-text:           #28251d;
+      --color-text-muted:     #7a7974;
+      --color-text-faint:     #bab9b4;
+      --color-text-inverse:   #f9f8f4;
+      --color-primary:        #01696f;
+      --color-primary-hover:  #0c4e54;
+      --color-primary-active: #0f3638;
+      --color-primary-highlight: #cedcd8;
+      --color-success:        #437a22;
+      --color-success-bg:     #d4dfcc;
+      --color-error:          #a12c7b;
+      --color-error-bg:       #f5e6f0;
+      --color-warning:        #964219;
+      --color-warning-bg:     #f5e8de;
+      --color-orange:         #da7101;
+      --shadow-sm: 0 1px 2px oklch(0.2 0.01 80 / 0.06);
+      --shadow-md: 0 4px 12px oklch(0.2 0.01 80 / 0.08);
+      --shadow-lg: 0 12px 32px oklch(0.2 0.01 80 / 0.12);
+      --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem;
+      --radius-xl: 1rem; --radius-full: 9999px;
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --content-default: 1100px;
+      --nav-h: 64px;
+    }
+    [data-theme="dark"] {
+      --color-bg:             #111110;
+      --color-surface:        #171614;
+      --color-surface-2:      #1c1b19;
+      --color-surface-offset: #1d1c1a;
+      --color-surface-dynamic:#2d2c2a;
+      --color-divider:        #262523;
+      --color-border:         #333230;
+      --color-text:           #cdccca;
+      --color-text-muted:     #7a7974;
+      --color-text-faint:     #4a4947;
+      --color-text-inverse:   #111110;
+      --color-primary:        #4f98a3;
+      --color-primary-hover:  #227f8b;
+      --color-primary-active: #1a626b;
+      --color-primary-highlight: #1e3235;
+      --color-success:        #6daa45;
+      --color-success-bg:     #1a2e14;
+      --color-error:          #d163a7;
+      --color-error-bg:       #2a1422;
+      --color-warning:        #bb653b;
+      --color-warning-bg:     #2a1a10;
+      --color-orange:         #fdab43;
+      --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+      --shadow-md: 0 4px 12px oklch(0 0 0 / 0.4);
+      --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.5);
+    }
+
+    /* ─── LAYOUT ─── */
+    .container { max-width: var(--content-default); margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+    .section { padding-block: clamp(3rem, 6vw, 5rem); }
+
+    /* ─── NAV (identical to card-agents.html) ─── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav-h);
+      background: oklch(from var(--color-bg) l c h / 0.88);
+      backdrop-filter: blur(16px) saturate(1.4);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
+      border-bottom: 1px solid var(--color-divider);
+      transition: background var(--transition), border-color var(--transition);
+    }
+    .nav-inner {
+      max-width: var(--content-default); margin-inline: auto;
+      padding-inline: clamp(1rem, 4vw, 2.5rem);
+      height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-weight: 600; font-size: 0.9375rem; letter-spacing: -0.01em;
+      color: var(--color-text); transition: color var(--transition);
+    }
+    .nav-logo:hover { color: var(--color-primary); }
+    .nav-badge {
+      font-size: 0.65rem; font-weight: 600; letter-spacing: 0.04em;
+      padding: 2px 6px; border-radius: var(--radius-full);
+      background: var(--color-primary-highlight); color: var(--color-primary);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-link {
+      font-size: 0.875rem; color: var(--color-text-muted); padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-md); transition: color var(--transition), background var(--transition);
+    }
+    .nav-link:hover { color: var(--color-text); background: var(--color-surface-offset); }
+    .theme-toggle {
+      display: flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: var(--radius-md);
+      color: var(--color-text-muted); transition: color var(--transition), background var(--transition);
+    }
+    .theme-toggle:hover { color: var(--color-text); background: var(--color-surface-offset); }
+    @media (max-width: 600px) { .nav-link { display: none; } }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.875rem; font-weight: 500; border-radius: var(--radius-md);
+      padding: 0.5rem 1rem; transition: background var(--transition), color var(--transition),
+        border-color var(--transition), box-shadow var(--transition);
+      white-space: nowrap; cursor: pointer;
+    }
+    .btn-lg { font-size: 0.9375rem; padding: 0.75rem 1.5rem; }
+    .btn-primary {
+      background: var(--color-primary); color: var(--color-text-inverse);
+      border: 1px solid transparent;
+    }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-primary:active { background: var(--color-primary-active); }
+    .btn-outline {
+      background: transparent; color: var(--color-text);
+      border: 1px solid var(--color-border);
+    }
+    .btn-outline:hover { background: var(--color-surface-offset); border-color: var(--color-text-muted); }
+    .btn-ghost {
+      background: transparent; color: var(--color-text-muted);
+      border: 1px solid transparent;
+    }
+    .btn-ghost:hover { color: var(--color-text); background: var(--color-surface-offset); }
+
+    /* ─── PAGE HEADER ─── */
+    .page-header {
+      padding-top: calc(var(--nav-h) + clamp(2.5rem, 6vw, 5rem));
+      padding-bottom: clamp(2rem, 4vw, 3.5rem);
+      border-bottom: 1px solid var(--color-divider);
+      background: var(--color-bg);
+      position: relative; overflow: hidden;
+    }
+    .page-header-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--color-divider) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--color-divider) 1px, transparent 1px);
+      background-size: 48px 48px; opacity: 0.3;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 0%, black 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 0%, black 40%, transparent 100%);
+    }
+    .page-header-content { position: relative; }
+    .breadcrumb {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.8125rem; color: var(--color-text-faint);
+      margin-bottom: 1.25rem;
+    }
+    .breadcrumb a { color: var(--color-text-muted); transition: color var(--transition); }
+    .breadcrumb a:hover { color: var(--color-primary); }
+    .breadcrumb-sep { color: var(--color-text-faint); }
+    .page-eyebrow {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--color-primary); margin-bottom: 1rem;
+      padding: 0.3rem 0.75rem; border-radius: var(--radius-full);
+      border: 1px solid var(--color-primary-highlight);
+      background: oklch(from var(--color-primary) l c h / 0.06);
+    }
+    .page-eyebrow-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--color-primary);
+    }
+    .page-title {
+      font-size: clamp(1.75rem, 1rem + 2.5vw, 3rem);
+      font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+      color: var(--color-text); margin-bottom: 1rem;
+    }
+    .page-title em { color: var(--color-primary); font-style: normal; }
+    .page-sub {
+      font-size: clamp(0.9375rem, 0.875rem + 0.3vw, 1.0625rem);
+      color: var(--color-text-muted); max-width: 64ch; line-height: 1.65;
+      margin-bottom: 1.75rem;
+    }
+    .run-meta {
+      display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem;
+      font-size: 0.8125rem; color: var(--color-text-muted);
+    }
+    .run-meta-item { display: flex; align-items: center; gap: 0.375rem; }
+    .run-meta-label { color: var(--color-text-faint); }
+    .run-meta-val { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--color-text-muted); }
+    .run-meta-val.highlight { color: var(--color-primary); }
+
+    /* ─── SECTION LABELS ─── */
+    .section-label {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--color-primary); margin-bottom: 0.75rem;
+    }
+    .section-heading {
+      font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+      font-weight: 700; letter-spacing: -0.02em; color: var(--color-text);
+      margin-bottom: 0.625rem;
+    }
+    .section-sub {
+      font-size: 0.9375rem; color: var(--color-text-muted);
+      max-width: 60ch; margin-bottom: 2rem; line-height: 1.65;
+    }
+
+    /* ─── TWO-COLUMN LAYOUT ─── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ─── RUN SUMMARY BOX ─── */
+    .run-summary {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .run-summary-header {
+      padding: 0.875rem 1.25rem;
+      background: var(--color-surface-offset);
+      border-bottom: 1px solid var(--color-divider);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .run-summary-title {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--color-text-faint);
+    }
+    .run-status {
+      font-size: 0.6rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 2px 8px; border-radius: var(--radius-full);
+      background: var(--color-success-bg); color: var(--color-success);
+    }
+    .run-summary-rows { padding: 0; }
+    .run-row {
+      display: flex; gap: 1rem; align-items: baseline;
+      padding: 0.625rem 1.25rem;
+      border-bottom: 1px solid var(--color-divider);
+      font-size: 0.8125rem;
+    }
+    .run-row:last-child { border-bottom: none; }
+    .run-row-key {
+      color: var(--color-text-faint);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; min-width: 100px; flex-shrink: 0;
+    }
+    .run-row-val {
+      color: var(--color-text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem; word-break: break-all; flex: 1;
+    }
+    .run-row-val.highlight { color: var(--color-primary); }
+    .run-row-val.success { color: var(--color-success); }
+    .run-row-val.error { color: var(--color-error); }
+
+    /* ─── POLICY SUMMARY ─── */
+    .policy-box {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .policy-box-header {
+      padding: 0.875rem 1.25rem;
+      background: oklch(from var(--color-primary) l c h / 0.06);
+      border-bottom: 1px solid var(--color-primary-highlight);
+    }
+    .policy-box-title {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--color-primary);
+    }
+    .policy-rows { padding: 0; }
+    .policy-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.5rem 1.25rem;
+      border-bottom: 1px solid var(--color-divider);
+      font-size: 0.8125rem;
+    }
+    .policy-row:last-child { border-bottom: none; }
+    .policy-key {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+      color: var(--color-text-faint);
+    }
+    .policy-val {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+      color: var(--color-text-muted); text-align: right;
+    }
+    .policy-val.cap { color: var(--color-warning); }
+    .policy-val.notify { color: var(--color-primary); }
+
+    /* ─── EVENT TIMELINE ─── */
+    .timeline { display: flex; flex-direction: column; gap: 0; }
+    .timeline-event {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 0 1rem;
+      position: relative;
+    }
+    .timeline-event:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 23px; top: 48px;
+      width: 2px; height: calc(100% - 24px);
+      background: var(--color-divider);
+      z-index: 0;
+    }
+    .tl-icon-col {
+      display: flex; flex-direction: column; align-items: center;
+      padding-top: 12px; z-index: 1;
+    }
+    .tl-icon {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.875rem; flex-shrink: 0;
+      border: 2px solid var(--color-bg);
+    }
+    .tl-icon-approved { background: var(--color-success-bg); color: var(--color-success); }
+    .tl-icon-blocked { background: var(--color-error-bg); color: var(--color-error); }
+    .tl-icon-anchored { background: var(--color-primary-highlight); color: var(--color-primary); }
+    .tl-icon-policy { background: var(--color-surface-offset); color: var(--color-text-muted); }
+    .tl-body {
+      padding: 0.625rem 0 1.5rem;
+    }
+    .tl-time {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--color-text-faint); font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 0.25rem;
+    }
+    .tl-heading {
+      font-size: 0.9375rem; font-weight: 600; color: var(--color-text);
+      margin-bottom: 0.25rem;
+    }
+    .tl-desc { font-size: 0.875rem; color: var(--color-text-muted); line-height: 1.6; }
+    .tl-desc strong { color: var(--color-text); font-weight: 500; }
+    .tl-detail {
+      margin-top: 0.625rem;
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .tl-detail-row {
+      display: flex; gap: 0.75rem; align-items: baseline;
+      padding: 0.375rem 0.75rem;
+      border-bottom: 1px solid var(--color-divider);
+      font-size: 0.75rem;
+    }
+    .tl-detail-row:last-child { border-bottom: none; }
+    .tl-detail-key {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+      color: var(--color-text-faint); min-width: 88px; flex-shrink: 0;
+    }
+    .tl-detail-val {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+      color: var(--color-text-muted); word-break: break-all; flex: 1;
+    }
+    .tl-detail-val.ok { color: var(--color-success); }
+    .tl-detail-val.fail { color: var(--color-error); }
+    .tl-detail-val.accent { color: var(--color-primary); }
+    .tl-status {
+      display: inline-block; margin-top: 0.5rem;
+      font-size: 0.6rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 2px 8px; border-radius: var(--radius-full);
+    }
+    .tl-status-approved { background: var(--color-success-bg); color: var(--color-success); }
+    .tl-status-blocked { background: var(--color-error-bg); color: var(--color-error); }
+    .tl-status-anchored { background: var(--color-primary-highlight); color: var(--color-primary); }
+    .tl-verdict {
+      margin-top: 0.5rem;
+      font-size: 0.8125rem; color: var(--color-text-muted); font-style: italic; line-height: 1.5;
+    }
+    .tl-verdict.blocked { color: var(--color-error); font-style: normal; font-weight: 500; }
+    .tl-verdict.approved { color: var(--color-success); font-style: normal; font-weight: 500; }
+
+    /* ─── AUDIT ARTIFACT PANEL ─── */
+    .artifact-panel {
+      background: var(--color-surface-2);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .artifact-header {
+      padding: 0.875rem 1.5rem;
+      background: var(--color-surface-offset);
+      border-bottom: 1px solid var(--color-divider);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;
+    }
+    .artifact-title {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--color-text-faint);
+    }
+    .artifact-export { display: flex; align-items: center; gap: 0.5rem; }
+    .artifact-body { padding: 1.25rem 1.5rem; }
+    .artifact-rows { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .artifact-row { display: flex; gap: 1rem; align-items: baseline; font-size: 0.8125rem; }
+    .artifact-key {
+      color: var(--color-text-faint); font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; min-width: 136px; flex-shrink: 0;
+    }
+    .artifact-val {
+      color: var(--color-text-muted); font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem; word-break: break-all; flex: 1;
+    }
+    .artifact-val.hash { font-size: 0.68rem; color: var(--color-text-faint); }
+    .artifact-val.highlight { color: var(--color-primary); font-weight: 500; }
+    .artifact-val.blocked { color: var(--color-error); font-weight: 500; }
+    .artifact-divider { height: 1px; background: var(--color-divider); margin-bottom: 1.25rem; }
+    .artifact-note {
+      font-size: 0.8125rem; color: var(--color-text-muted); line-height: 1.65;
+      padding: 1rem; background: var(--color-surface); border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+    }
+    .artifact-note code {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+      background: var(--color-surface-offset); padding: 1px 5px;
+      border-radius: 3px; color: var(--color-primary);
+    }
+
+    /* ─── PLAIN LANGUAGE PANEL ─── */
+    .explain-panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .explain-header {
+      padding: 0.875rem 1.5rem;
+      background: oklch(from var(--color-primary) l c h / 0.04);
+      border-bottom: 1px solid var(--color-primary-highlight);
+    }
+    .explain-title {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--color-primary);
+    }
+    .explain-body { padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    .explain-item { display: flex; gap: 1rem; align-items: flex-start; }
+    .explain-num {
+      flex-shrink: 0; width: 24px; height: 24px;
+      border-radius: 50%; background: var(--color-primary-highlight);
+      color: var(--color-primary); font-size: 0.72rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .explain-text { font-size: 0.9rem; color: var(--color-text-muted); line-height: 1.65; }
+    .explain-text strong { color: var(--color-text); font-weight: 500; }
+
+    /* ─── BOTTOM CTA ─── */
+    .demo-cta {
+      background: var(--color-surface-offset);
+      border-top: 1px solid var(--color-divider);
+    }
+    .demo-cta-inner {
+      max-width: 640px; margin-inline: auto;
+      text-align: center; padding-block: clamp(3rem, 6vw, 5rem);
+    }
+    .demo-cta-heading {
+      font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+      font-weight: 800; letter-spacing: -0.025em;
+      color: var(--color-text); margin-bottom: 1rem;
+    }
+    .demo-cta-sub {
+      font-size: 0.9375rem; color: var(--color-text-muted);
+      max-width: 48ch; margin-inline: auto;
+      margin-bottom: 2rem; line-height: 1.65;
+    }
+    .demo-cta-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-bottom: 1rem; }
+    .demo-cta-footnote { font-size: 0.8125rem; color: var(--color-text-faint); }
+
+    /* ─── FOOTER ─── */
+    .footer { padding-block: 2.5rem; border-top: 1px solid var(--color-divider); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .footer-logo { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 500; color: var(--color-text-muted); transition: color var(--transition); }
+    .footer-logo:hover { color: var(--color-text); }
+    .footer-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .footer-links a { font-size: 0.875rem; color: var(--color-text-faint); transition: color var(--transition); }
+    .footer-links a:hover { color: var(--color-text-muted); }
+    .footer-copy { font-size: 0.8125rem; color: var(--color-text-faint); }
+  </style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav class="nav" role="navigation" aria-label="Main">
+  <div class="nav-inner">
+    <a href="https://attestifyos.com" class="nav-logo" target="_blank" rel="noopener noreferrer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2L3 7v5c0 5.25 3.87 10.16 9 11.36C17.13 22.16 21 17.25 21 12V7l-9-5z"
+          stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="color:var(--color-primary)"/>
+        <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Attestify
+      <span class="nav-badge">x402</span>
+    </a>
+    <div class="nav-actions">
+      <a href="/card-agents.html" class="nav-link">&larr; Card Agents</a>
+      <button class="theme-toggle" aria-label="Switch theme" data-theme-toggle>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+      </button>
+      <a href="https://attestifyos.com/signup" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Get started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ─── PAGE HEADER ─── -->
+<header class="page-header">
+  <div class="page-header-grid" aria-hidden="true"></div>
+  <div class="container">
+    <div class="page-header-content">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/card-agents.html">Card Agents</a>
+        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+        <span>Governed run replay</span>
+      </nav>
+      <div class="page-eyebrow">
+        <span class="page-eyebrow-dot" aria-hidden="true"></span>
+        Governed run &mdash; req_9f2a4c7b
+      </div>
+      <h1 class="page-title">
+        A governed agent run,<br><em>in full detail.</em>
+      </h1>
+      <p class="page-sub">
+        This page shows the complete execution record of a vendor-evaluation agent task under active Attestify policy.
+        Two decisions are logged below: one payment the system allowed, and one it stopped &mdash;
+        in the control path, before spend, with a durable audit artifact.
+      </p>
+      <div class="run-meta" role="list" aria-label="Run metadata">
+        <div class="run-meta-item" role="listitem">
+          <span class="run-meta-label">run_id</span>
+          <span class="run-meta-val highlight">req_9f2a4c7b</span>
+        </div>
+        <div class="run-meta-item" role="listitem">
+          <span class="run-meta-label">agent_id</span>
+          <span class="run-meta-val">vendor-eval-agent-03</span>
+        </div>
+        <div class="run-meta-item" role="listitem">
+          <span class="run-meta-label">tenant</span>
+          <span class="run-meta-val">acme-corp</span>
+        </div>
+        <div class="run-meta-item" role="listitem">
+          <span class="run-meta-label">task</span>
+          <span class="run-meta-val" style="font-family:inherit">Research and shortlist API data providers for Q3 procurement</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ─── MAIN CONTENT ─── -->
+<main id="main-content">
+
+<!-- ─── RUN SUMMARY + POLICY ─── -->
+<section class="section" aria-labelledby="summary-heading">
+  <div class="container">
+    <p class="section-label">Run overview</p>
+    <h2 class="section-heading" id="summary-heading">What this run was doing and under what policy</h2>
+    <p class="section-sub">Before a single payment request was evaluated, Attestify bound this agent to the policy below. Every request in this run was checked against these rules before any money moved.</p>
+
+    <div class="two-col">
+      <!-- Run summary -->
+      <div class="run-summary" aria-label="Run summary">
+        <div class="run-summary-header">
+          <span class="run-summary-title">Run summary</span>
+          <span class="run-status">completed</span>
+        </div>
+        <div class="run-summary-rows">
+          <div class="run-row">
+            <span class="run-row-key">run_id</span>
+            <span class="run-row-val highlight">req_9f2a4c7b</span>
+          </div>
+          <div class="run-row">
+            <span class="run-row-key">agent_id</span>
+            <span class="run-row-val">vendor-eval-agent-03</span>
+          </div>
+          <div class="run-row">
+            <span class="run-row-key">tenant</span>
+            <span class="run-row-val">acme-corp</span>
+          </div>
+          <div class="run-row">
+            <span class="run-row-key">task_objective</span>
+            <span class="run-row-val" style="font-family:inherit;font-size:0.8125rem">Research and shortlist API data providers for Q3 procurement</span>
+          </div>
+          <div class="run-row">
+            <span class="run-row-key">started_at</span>
+            <span class="run-row-val">2026-07-10T09:14:02Z</span>
+          </div>
+          <div class="run-row">
+            <span class="run-row-key">completed_at</span>
+            <span class="run-row-val">2026-07-10T09:31:47Z</span>
+          </div>
+          <div class="run-row">
+            <span class="run-row-key">total_requests</span>
+            <span class="run-row-val">5</span>
+          </div>
+          <div class="run-row">
+            <span class="run-row-key">approved</span>
+            <span class="run-row-val success">3</span>
+          </div>
+          <div class="run-row">
+            <span class="run-row-key">blocked</span>
+            <span class="run-row-val error">1</span>
+          </div>
+          <div class="run-row">
+            <span class="run-row-key">total_spend</span>
+            <span class="run-row-val success">$3.15 USDC settled</span>
+          </div>
+          <div class="run-row">
+            <span class="run-row-key">prevented_spend</span>
+            <span class="run-row-val error">$14.00 blocked</span>
+          </div>
+          <div class="run-row">
+            <span class="run-row-key">notification_sent</span>
+            <span class="run-row-val highlight">finance@acme-corp.com</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Policy box -->
+      <div class="policy-box" aria-label="Active policy">
+        <div class="policy-box-header">
+          <div class="policy-box-title">Active policy &mdash; vendor-eval-agent-03</div>
+        </div>
+        <div class="policy-rows">
+          <div class="policy-row">
+            <span class="policy-key">per_task_cap</span>
+            <span class="policy-val cap">$8.00</span>
+          </div>
+          <div class="policy-row">
+            <span class="policy-key">daily_cap</span>
+            <span class="policy-val cap">$25.00</span>
+          </div>
+          <div class="policy-row">
+            <span class="policy-key">allowed_services</span>
+            <span class="policy-val" style="font-size:0.72rem">market-data, public-api</span>
+          </div>
+          <div class="policy-row">
+            <span class="policy-key">blocked_services</span>
+            <span class="policy-val error" style="font-size:0.72rem;color:var(--color-error)">deep-research, rag-premium</span>
+          </div>
+          <div class="policy-row">
+            <span class="policy-key">notify_on_block</span>
+            <span class="policy-val notify" style="font-size:0.72rem">finance@acme-corp.com</span>
+          </div>
+          <div class="policy-row">
+            <span class="policy-key">approval_threshold</span>
+            <span class="policy-val cap">&gt; $5.00</span>
+          </div>
+          <div class="policy-row">
+            <span class="policy-key">policy_rule</span>
+            <span class="policy-val" style="font-size:0.7rem">approval_required &gt; $5.00</span>
+          </div>
+          <div class="policy-row">
+            <span class="policy-key">protocol</span>
+            <span class="policy-val highlight">x402 / USDC</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── EVENT TIMELINE ─── -->
+<section class="section" style="background:var(--color-surface-offset);border-block:1px solid var(--color-divider)" aria-labelledby="timeline-heading">
+  <div class="container">
+    <p class="section-label">Event timeline</p>
+    <h2 class="section-heading" id="timeline-heading">Every request, in sequence</h2>
+    <p class="section-sub">The full decision log for this run. Each event shows what the agent requested, what the policy evaluation found, and what happened as a result. The blocked event never moved money.</p>
+
+    <div class="two-col">
+      <div class="timeline" role="list" aria-label="Payment event timeline">
+
+        <!-- Event 1: Approved -->
+        <div class="timeline-event" role="listitem">
+          <div class="tl-icon-col" aria-hidden="true">
+            <div class="tl-icon tl-icon-approved">&#x2713;</div>
+          </div>
+          <div class="tl-body">
+            <div class="tl-time">09:14:18Z &mdash; APR_A1B2C3</div>
+            <div class="tl-heading">api.publicregistry.io &mdash; $0.80 &mdash; approved</div>
+            <p class="tl-desc">Agent queried a <strong>public vendor directory</strong> to seed the shortlist. Service class: <strong>public-api</strong>. $0.80 is within per-task cap. Payment executed via x402, USDC settled.</p>
+            <div class="tl-detail">
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">approval_id</span>
+                <span class="tl-detail-val accent">apr_a1b2c3</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">service_class</span>
+                <span class="tl-detail-val ok">public-api &#x2713; allowed</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">amount</span>
+                <span class="tl-detail-val">$0.80 USDC</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">cap_remaining</span>
+                <span class="tl-detail-val">$7.20 of $8.00 per-task cap</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">status</span>
+                <span class="tl-detail-val ok">approved &rarr; settled</span>
+              </div>
+            </div>
+            <span class="tl-status tl-status-approved">Approved &mdash; payment executed</span>
+          </div>
+        </div>
+
+        <!-- Event 2: Approved -->
+        <div class="timeline-event" role="listitem">
+          <div class="tl-icon-col" aria-hidden="true">
+            <div class="tl-icon tl-icon-approved">&#x2713;</div>
+          </div>
+          <div class="tl-body">
+            <div class="tl-time">09:17:55Z &mdash; APR_D4E5F6</div>
+            <div class="tl-heading">api.marketdata.app &mdash; $1.40 &mdash; approved</div>
+            <p class="tl-desc">Agent pulled <strong>pricing data for three vendors</strong> from a market-data provider. Service class: <strong>market-data</strong>. Policy passes. Payment executed. Decision logged with agent identity.</p>
+            <div class="tl-detail">
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">approval_id</span>
+                <span class="tl-detail-val accent">apr_c3d1e</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">service_class</span>
+                <span class="tl-detail-val ok">market-data &#x2713; allowed</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">amount</span>
+                <span class="tl-detail-val">$1.40 USDC</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">cap_remaining</span>
+                <span class="tl-detail-val">$5.80 of $8.00 per-task cap</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">status</span>
+                <span class="tl-detail-val ok">approved &rarr; settled</span>
+              </div>
+            </div>
+            <span class="tl-status tl-status-approved">Approved &mdash; payment executed</span>
+            <p class="tl-verdict approved">The payment fired. The decision was logged with the agent identity that initiated it.</p>
+          </div>
+        </div>
+
+        <!-- Event 3: Blocked -->
+        <div class="timeline-event" role="listitem">
+          <div class="tl-icon-col" aria-hidden="true">
+            <div class="tl-icon tl-icon-blocked">&#x2717;</div>
+          </div>
+          <div class="tl-body">
+            <div class="tl-time">09:22:11Z &mdash; APR_F7A9B0</div>
+            <div class="tl-heading">api.deepresearch.io &mdash; $14.00 &mdash; blocked</div>
+            <p class="tl-desc">Agent attempted a <strong>deep-research enrichment query</strong> across the vendor shortlist. Two policy violations: service class <strong>deep-research</strong> is not in the allowed list, and $14.00 exceeds the $8.00 per-task cap. The request was stopped in the control path.</p>
+            <div class="tl-detail">
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">approval_id</span>
+                <span class="tl-detail-val accent">apr_f7a9b</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">service_class</span>
+                <span class="tl-detail-val fail">deep-research &#x2717; not in allowed_services</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">amount</span>
+                <span class="tl-detail-val fail">$14.00 &gt; $8.00 per_task_cap &#x2717;</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">policy_violations</span>
+                <span class="tl-detail-val fail">2 of 2 checks failed</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">status</span>
+                <span class="tl-detail-val fail">blocked &mdash; payment never fired</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">notification</span>
+                <span class="tl-detail-val accent">webhook &rarr; finance@acme-corp.com</span>
+              </div>
+            </div>
+            <span class="tl-status tl-status-blocked">Blocked &mdash; payment never fired</span>
+            <p class="tl-verdict blocked">The payment never fired. The request was stopped in the control path. Finance was notified immediately.</p>
+          </div>
+        </div>
+
+        <!-- Event 4: Approved -->
+        <div class="timeline-event" role="listitem">
+          <div class="tl-icon-col" aria-hidden="true">
+            <div class="tl-icon tl-icon-approved">&#x2713;</div>
+          </div>
+          <div class="tl-body">
+            <div class="tl-time">09:26:03Z &mdash; APR_G8H1I2</div>
+            <div class="tl-heading">api.marketdata.app &mdash; $0.95 &mdash; approved</div>
+            <p class="tl-desc">Agent continued the task with a <strong>follow-up market-data lookup</strong> for pricing tier comparison. Service class: <strong>market-data</strong>. Policy passes. Payment executed.</p>
+            <div class="tl-detail">
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">approval_id</span>
+                <span class="tl-detail-val accent">apr_g8h1i</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">service_class</span>
+                <span class="tl-detail-val ok">market-data &#x2713; allowed</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">amount</span>
+                <span class="tl-detail-val">$0.95 USDC</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">status</span>
+                <span class="tl-detail-val ok">approved &rarr; settled</span>
+              </div>
+            </div>
+            <span class="tl-status tl-status-approved">Approved &mdash; payment executed</span>
+          </div>
+        </div>
+
+        <!-- Event 5: Anchored -->
+        <div class="timeline-event" role="listitem">
+          <div class="tl-icon-col" aria-hidden="true">
+            <div class="tl-icon tl-icon-anchored">&#x26AF;</div>
+          </div>
+          <div class="tl-body">
+            <div class="tl-time">09:31:47Z &mdash; run completed</div>
+            <div class="tl-heading">Audit record anchored on-chain &mdash; Base</div>
+            <p class="tl-desc">All approval decisions for this run were <strong>hashed, signed with the agent identity, and anchored on Base chain</strong>. The record is tamperproof by construction. Finance and security have a durable trail, not a guess after the fact.</p>
+            <div class="tl-detail">
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">receipt_hash</span>
+                <span class="tl-detail-val" style="font-size:0.65rem">0x4a7f3c2e9d1b6a8f&#x2026;e3c5d2</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">chain</span>
+                <span class="tl-detail-val accent">Base (mainnet)</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">block</span>
+                <span class="tl-detail-val">12847391</span>
+              </div>
+              <div class="tl-detail-row">
+                <span class="tl-detail-key">anchored_at</span>
+                <span class="tl-detail-val">2026-07-10T09:31:47Z</span>
+              </div>
+            </div>
+            <span class="tl-status tl-status-anchored">On-chain &mdash; tamperproof</span>
+          </div>
+        </div>
+
+      </div><!-- end timeline -->
+
+      <!-- Plain language explanation (sidebar) -->
+      <div>
+        <div class="explain-panel" aria-label="Plain language explanation">
+          <div class="explain-header">
+            <div class="explain-title">What you're looking at</div>
+          </div>
+          <div class="explain-body">
+            <div class="explain-item">
+              <div class="explain-num">1</div>
+              <p class="explain-text"><strong>Policy runs before spend.</strong> Every row in this timeline shows a decision Attestify made before any money moved. The agent never had direct payment access.</p>
+            </div>
+            <div class="explain-item">
+              <div class="explain-num">2</div>
+              <p class="explain-text"><strong>The block is the proof.</strong> Event 3 is where the system earns its value. The agent attempted a $14.00 request. It was stopped — not logged after the fact, stopped in the control path. $14.00 was never spent.</p>
+            </div>
+            <div class="explain-item">
+              <div class="explain-num">3</div>
+              <p class="explain-text"><strong>Finance knew immediately.</strong> The block triggered a webhook to <code>finance@acme-corp.com</code> before the agent continued. No Monday morning surprise.</p>
+            </div>
+            <div class="explain-item">
+              <div class="explain-num">4</div>
+              <p class="explain-text"><strong>Every decision is signed.</strong> Each <code>approval_id</code> maps to an <code>approval_requests</code> record with the agent identity, the policy evaluation, and the outcome. Nothing is reconstructed after the fact.</p>
+            </div>
+            <div class="explain-item">
+              <div class="explain-num">5</div>
+              <p class="explain-text"><strong>The record is tamperproof.</strong> The full run was hashed and anchored on Base chain at run completion. Audit exports are available as CSV or NDJSON from the audit console.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── AUDIT ARTIFACT ─── -->
+<section class="section" aria-labelledby="artifact-heading">
+  <div class="container">
+    <p class="section-label">Audit artifact</p>
+    <h2 class="section-heading" id="artifact-heading">The approval_requests record for the blocked event</h2>
+    <p class="section-sub">This is what the <code style="font-family:'JetBrains Mono',monospace;font-size:0.875em;background:var(--color-surface-offset);padding:1px 6px;border-radius:3px">approval_requests</code> table holds for apr_f7a9b — the blocked request. This record is immutable, exportable, and on-chain anchored. It is not a log constructed after the fact.</p>
+
+    <div class="artifact-panel">
+      <div class="artifact-header">
+        <span class="artifact-title">approval_requests &mdash; apr_f7a9b (blocked event)</span>
+        <div class="artifact-export">
+          <button class="btn btn-ghost" onclick="downloadCSV()" aria-label="Export as CSV">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+          <button class="btn btn-ghost" onclick="downloadNDJSON()" aria-label="Export as NDJSON">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export NDJSON
+          </button>
+        </div>
+      </div>
+      <div class="artifact-body">
+        <div class="artifact-rows">
+          <div class="artifact-row">
+            <span class="artifact-key">approval_request_id</span>
+            <span class="artifact-val highlight">apr_f7a9b</span>
+          </div>
+          <div class="artifact-row">
+            <span class="artifact-key">run_id</span>
+            <span class="artifact-val">req_9f2a4c7b</span>
+          </div>
+          <div class="artifact-row">
+            <span class="artifact-key">agent_id</span>
+            <span class="artifact-val highlight">vendor-eval-agent-03</span>
+          </div>
+          <div class="artifact-row">
+            <span class="artifact-key">tenant_id</span>
+            <span class="artifact-val">acme-corp</span>
+          </div>
+          <div class="artifact-row">
+            <span class="artifact-key">requested_service</span>
+            <span class="artifact-val">api.deepresearch.io</span>
+          </div>
+          <div class="artifact-row">
+            <span class="artifact-key">requested_amount</span>
+            <span class="artifact-val">$14.00 USDC</span>
+          </div>
+          <div class="artifact-row">
+            <span class="artifact-key">service_class</span>
+            <span class="artifact-val blocked">deep-research</span>
+          </div>
+          <div class="artifact-row">
+            <span class="artifact-key">policy_violations</span>
+            <span class="artifact-val blocked">service_class not in allowed_services; amount &gt; per_task_cap ($8.00)</span>
+          </div>
+          <div class="artifact-row">
+            <span class="artifact-key">decision</span>
+            <span class="artifact-val blocked">blocked</span>
+          </div>
+          <div class="artifact-row">
+            <span class="artifact-key">decided_at</span>
+            <span class="artifact-val">2026-07-10T09:22:11Z</span>
+          </div>
+          <div class="artifact-row">
+            <span class="artifact-key">notification_path</span>
+            <span class="artifact-val highlight">webhook &rarr; finance@acme-corp.com</span>
+          </div>
+          <div class="artifact-row">
+            <span class="artifact-key">notification_sent_at</span>
+            <span class="artifact-val">2026-07-10T09:22:12Z</span>
+          </div>
+        </div>
+        <div class="artifact-divider"></div>
+        <div class="artifact-rows">
+          <div class="artifact-row">
+            <span class="artifact-key">receipt_hash</span>
+            <span class="artifact-val hash">0x4a7f3c2e9d1b6a8f3d9c7b2e1f4a5d6c7e8b9a0f1c2d3e4f5a6b7c8d9e0f1a2b&#x2026;e3c5d2</span>
+          </div>
+          <div class="artifact-row">
+            <span class="artifact-key">anchored_chain</span>
+            <span class="artifact-val highlight">Base (mainnet)</span>
+          </div>
+          <div class="artifact-row">
+            <span class="artifact-key">anchored_block</span>
+            <span class="artifact-val">12847391</span>
+          </div>
+          <div class="artifact-row">
+            <span class="artifact-key">export_formats</span>
+            <span class="artifact-val">CSV, NDJSON</span>
+          </div>
+        </div>
+        <div class="artifact-divider"></div>
+        <div class="artifact-note">
+          This record was written by the <code>createApprovalRequest()</code> write path on Attestify's backend,
+          through the Redis gate, Supabase audit insert, and webhook dispatch.
+          It is the same record visible in the approval audit dashboard and exportable from the audit console.
+          Finance and security have a durable trail &mdash; not a guess after the fact.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ─── BOTTOM CTA ─── -->
+<section class="demo-cta" aria-labelledby="cta-heading">
+  <div class="container">
+    <div class="demo-cta-inner">
+      <h2 class="demo-cta-heading" id="cta-heading">Your agents are running.<br>Are you governing them?</h2>
+      <p class="demo-cta-sub">Switch from card to Attestify in two config lines. Hard spend caps and a cryptographic audit trail activate immediately.</p>
+      <div class="demo-cta-actions">
+        <a href="https://attestifyos.com/signup" class="btn btn-primary btn-lg" target="_blank" rel="noopener noreferrer">
+          Set up your first agent wallet
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="/card-agents.html" class="btn btn-outline btn-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Back to Card Agents
+        </a>
+        <a href="https://attestifyos.com/demo" class="btn btn-ghost btn-lg" target="_blank" rel="noopener noreferrer">Book a live demo</a>
+      </div>
+      <p class="demo-cta-footnote">Free tier available &mdash; no card required to start.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <a href="https://attestifyos.com" class="footer-logo" target="_blank" rel="noopener noreferrer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-label="Attestify logo">
+          <path d="M12 2L3 7v5c0 5.25 3.87 10.16 9 11.36C17.13 22.16 21 17.25 21 12V7l-9-5z"
+            stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="color:var(--color-primary)"/>
+          <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Attestify OS
+      </a>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="/card-agents.html">Card Agents</a>
+        <a href="https://attestifyos.com/docs" target="_blank" rel="noopener noreferrer">Docs</a>
+        <a href="https://attestifyos.com/pricing" target="_blank" rel="noopener noreferrer">Pricing</a>
+        <a href="https://github.com/attestifyagent/attestify-mcp" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <span class="footer-copy">&copy; 2026 Attestify OS. Built on x402.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // ─── Theme toggle ───
+  const t=document.querySelector('[data-theme-toggle]');
+  const r=document.documentElement;
+  let d=r.getAttribute('data-theme')||'dark';
+  function setIcon(m){
+    if(!t)return;
+    t.innerHTML=m==='dark'
+      ?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      :'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    t.setAttribute('aria-label','Switch to '+(m==='dark'?'light':'dark')+' mode');
+  }
+  setIcon(d);
+  if(t){
+    t.addEventListener('click',function(){
+      d=d==='dark'?'light':'dark';
+      r.setAttribute('data-theme',d);
+      setIcon(d);
+    });
+  }
+
+  // ─── Scroll reveal ───
+  if('IntersectionObserver' in window){
+    const obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          e.target.style.opacity='1';
+          e.target.style.transform='translateY(0)';
+          obs.unobserve(e.target);
+        }
+      });
+    },{threshold:0.06,rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll(
+      '.run-summary,.policy-box,.timeline-event,.artifact-panel,.explain-panel,.explain-item'
+    ).forEach(function(el){
+      el.style.opacity='0';
+      el.style.transform='translateY(18px)';
+      el.style.transition='opacity 0.4s ease,transform 0.4s ease';
+      obs.observe(el);
+    });
+  }
+
+  // ─── CSV export ───
+  window.downloadCSV=function(){
+    const rows=[
+      ['field','value'],
+      ['approval_request_id','apr_f7a9b'],
+      ['run_id','req_9f2a4c7b'],
+      ['agent_id','vendor-eval-agent-03'],
+      ['tenant_id','acme-corp'],
+      ['requested_service','api.deepresearch.io'],
+      ['requested_amount','14.00 USDC'],
+      ['service_class','deep-research'],
+      ['policy_violations','service_class not in allowed_services; amount > per_task_cap (8.00)'],
+      ['decision','blocked'],
+      ['decided_at','2026-07-10T09:22:11Z'],
+      ['notification_path','webhook -> finance@acme-corp.com'],
+      ['notification_sent_at','2026-07-10T09:22:12Z'],
+      ['receipt_hash','0x4a7f3c2e9d1b6a8f3d9c7b2e1f4a5d6c7e8b9a0f1c2d3e4f5a6b7c8d9e0f1a2b...e3c5d2'],
+      ['anchored_chain','Base (mainnet)'],
+      ['anchored_block','12847391']
+    ];
+    const csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+    const blob=new Blob([csv],{type:'text/csv'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='attestify-approval-apr_f7a9b.csv';
+    a.click();
+  };
+
+  // ─── NDJSON export ───
+  window.downloadNDJSON=function(){
+    const record={
+      approval_request_id:'apr_f7a9b',
+      run_id:'req_9f2a4c7b',
+      agent_id:'vendor-eval-agent-03',
+      tenant_id:'acme-corp',
+      requested_service:'api.deepresearch.io',
+      requested_amount:'14.00 USDC',
+      service_class:'deep-research',
+      policy_violations:['service_class not in allowed_services','amount > per_task_cap (8.00)'],
+      decision:'blocked',
+      decided_at:'2026-07-10T09:22:11Z',
+      notification_path:'webhook -> finance@acme-corp.com',
+      notification_sent_at:'2026-07-10T09:22:12Z',
+      receipt_hash:'0x4a7f3c2e9d1b6a8f3d9c7b2e1f4a5d6c7e8b9a0f1c2d3e4f5a6b7c8d9e0f1a2b...e3c5d2',
+      anchored_chain:'Base (mainnet)',
+      anchored_block:12847391
+    };
+    const blob=new Blob([JSON.stringify(record)+'\n'],{type:'application/x-ndjson'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='attestify-approval-apr_f7a9b.ndjson';
+    a.click();
+  };
+})();
+</script>
+</body>
+</html>
