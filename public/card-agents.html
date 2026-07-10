@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Card Agents — Attestify x402 | Governed Payments for AI Agents</title>
+  <meta name="description" content="Stop giving autonomous AI agents your card. Attestify gives every agent its own programmable USDC wallet with hard spend caps, policy enforcement before payment fires, and a cryptographic audit trail.">
+  <meta property="og:title" content="Your agents shouldn't have your card — Attestify x402">
+  <meta property="og:description" content="Governed payments for AI agents. Hard spend caps. Pre-payment policy enforcement. Cryptographic audit trail.">
+  <meta property="og:image" content="https://attestifyos.com/og-image.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@AttestifyOS">
+  <link rel="canonical" href="https://attestifyos.com/card-agents">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ─── RESET & BASE ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      -webkit-text-size-adjust: none; text-size-adjust: none;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth; scroll-padding-top: 80px;
+    }
+    body { min-height: 100dvh; line-height: 1.6; font-family: 'Inter', sans-serif;
+      font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      color: var(--color-text); background-color: var(--color-bg); }
+    img, picture, video, canvas, svg { display: block; max-width: 100%; }
+    input, button, textarea, select { font: inherit; color: inherit; }
+    h1,h2,h3,h4,h5,h6 { text-wrap: balance; line-height: 1.15; }
+    p,li { text-wrap: pretty; }
+    button { cursor: pointer; background: none; border: none; }
+    ul { list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    ::selection { background: oklch(from var(--color-primary) l c h / 0.25); color: var(--color-text); }
+    :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: 4px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+      }
+    }
+
+    /* ─── DESIGN TOKENS ─── */
+    :root, [data-theme="light"] {
+      --color-bg:             #f7f6f2;
+      --color-surface:        #f9f8f5;
+      --color-surface-2:      #fbfbf9;
+      --color-surface-offset: #f0ede8;
+      --color-surface-dynamic:#e6e4df;
+      --color-divider:        #dcd9d5;
+      --color-border:         #d4d1ca;
+      --color-text:           #28251d;
+      --color-text-muted:     #7a7974;
+      --color-text-faint:     #bab9b4;
+      --color-text-inverse:   #f9f8f4;
+      --color-primary:        #01696f;
+      --color-primary-hover:  #0c4e54;
+      --color-primary-active: #0f3638;
+      --color-primary-highlight: #cedcd8;
+      --color-success:        #437a22;
+      --color-success-bg:     #d4dfcc;
+      --color-error:          #a12c7b;
+      --color-error-bg:       #f5e6f0;
+      --color-warning:        #964219;
+      --color-warning-bg:     #f5e8de;
+      --color-orange:         #da7101;
+      --shadow-sm: 0 1px 2px oklch(0.2 0.01 80 / 0.06);
+      --shadow-md: 0 4px 12px oklch(0.2 0.01 80 / 0.08);
+      --shadow-lg: 0 12px 32px oklch(0.2 0.01 80 / 0.12);
+      --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem;
+      --radius-xl: 1rem; --radius-full: 9999px;
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --content-default: 1100px;
+      --nav-h: 64px;
+    }
+    [data-theme="dark"] {
+      --color-bg:             #111110;
+      --color-surface:        #171614;
+      --color-surface-2:      #1c1b19;
+      --color-surface-offset: #1d1c1a;
+      --color-surface-dynamic:#2d2c2a;
+      --color-divider:        #262523;
+      --color-border:         #333230;
+      --color-text:           #cdccca;
+      --color-text-muted:     #7a7974;
+      --color-text-faint:     #4a4947;
+      --color-text-inverse:   #111110;
+      --color-primary:        #4f98a3;
+      --color-primary-hover:  #227f8b;
+      --color-primary-active: #1a626b;
+      --color-primary-highlight: #1e3235;
+      --color-success:        #6daa45;
+      --color-success-bg:     #1a2e14;
+      --color-error:          #d163a7;
+      --color-error-bg:       #2a1422;
+      --color-warning:        #bb653b;
+      --color-warning-bg:     #2a1a10;
+      --color-orange:         #fdab43;
+      --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+      --shadow-md: 0 4px 12px oklch(0 0 0 / 0.4);
+      --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.5);
+    }
+
+    /* ─── LAYOUT ─── */
+    .container { max-width: var(--content-default); margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+    .section { padding-block: clamp(4rem, 8vw, 7rem); }
+
+    /* ─── NAV ─── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav-h);
+      background: oklch(from var(--color-bg) l c h / 0.88);
+      backdrop-filter: blur(16px) saturate(1.4);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
+      border-bottom: 1px solid var(--color-divider);
+      transition: background var(--transition), border-color var(--transition);
+    }
+    .nav-inner {
+      max-width: var(--content-default); margin-inline: auto;
+      padding-inline: clamp(1rem, 4vw, 2.5rem);
+      height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-weight: 600; font-size: 0.9375rem; letter-spacing: -0.01em;
+      color: var(--color-text); transition: color var(--transition);
+    }
+    .nav-logo:hover { color: var(--color-primary); }
+    .nav-logo-mark { color: var(--color-primary); }
+    .nav-badge {
+      font-size: 0.65rem; font-weight: 600; letter-spacing: 0.04em;
+      padding: 2px 6px; border-radius: var(--radius-full);
+      background: var(--color-primary-highlight); color: var(--color-primary);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-link {
+      font-size: 0.875rem; color: var(--color-text-muted); padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-md); transition: color var(--transition), background var(--transition);
+    }
+    .nav-link:hover { color: var(--color-text); background: var(--color-surface-offset); }
+    .theme-toggle {
+      display: flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: var(--radius-md);
+      color: var(--color-text-muted); transition: color var(--transition), background var(--transition);
+    }
+    .theme-toggle:hover { color: var(--color-text); background: var(--color-surface-offset); }
+    @media (max-width: 600px) { .nav-link { display: none; } }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.875rem; font-weight: 500; border-radius: var(--radius-md);
+      padding: 0.5rem 1rem; transition: background var(--transition), color var(--transition),
+        border-color var(--transition), box-shadow var(--transition);
+      white-space: nowrap; cursor: pointer;
+    }
+    .btn-lg { font-size: 0.9375rem; padding: 0.75rem 1.5rem; }
+    .btn-primary {
+      background: var(--color-primary); color: var(--color-text-inverse);
+      border: 1px solid transparent;
+    }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-primary:active { background: var(--color-primary-active); }
+    .btn-outline {
+      background: transparent; color: var(--color-text);
+      border: 1px solid var(--color-border);
+    }
+    .btn-outline:hover { background: var(--color-surface-offset); border-color: var(--color-text-muted); }
+    .btn-ghost {
+      background: transparent; color: var(--color-text-muted);
+      border: 1px solid transparent;
+    }
+    .btn-ghost:hover { color: var(--color-text); background: var(--color-surface-offset); }
+
+    /* ─── SECTION LABELS / HEADINGS ─── */
+    .section-label {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--color-primary); margin-bottom: 0.75rem;
+    }
+    .section-heading {
+      font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+      font-weight: 700; letter-spacing: -0.02em; color: var(--color-text);
+      margin-bottom: 1rem;
+    }
+    .section-sub {
+      font-size: clamp(1rem, 0.9rem + 0.3vw, 1.125rem);
+      color: var(--color-text-muted); max-width: 60ch; margin-bottom: 3rem;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative; overflow: hidden;
+      padding-top: calc(var(--nav-h) + clamp(4rem, 10vw, 8rem));
+      padding-bottom: clamp(4rem, 10vw, 8rem);
+      background: var(--color-bg);
+    }
+    .hero-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--color-divider) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--color-divider) 1px, transparent 1px);
+      background-size: 48px 48px; opacity: 0.4;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+    }
+    .hero-glow {
+      position: absolute; top: -20%; left: 50%; transform: translateX(-50%);
+      width: 800px; height: 500px; pointer-events: none;
+      background: radial-gradient(ellipse at center, oklch(from var(--color-primary) l c h / 0.08) 0%, transparent 70%);
+    }
+    .hero-content { position: relative; max-width: 700px; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--color-primary); margin-bottom: 1.5rem;
+      padding: 0.375rem 0.75rem; border-radius: var(--radius-full);
+      border: 1px solid var(--color-primary-highlight);
+      background: oklch(from var(--color-primary) l c h / 0.06);
+    }
+    .hero-eyebrow-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--color-primary); animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+    .hero-heading {
+      font-size: clamp(2.5rem, 1rem + 6vw, 5rem);
+      font-weight: 800; letter-spacing: -0.03em; line-height: 1.05;
+      color: var(--color-text); margin-bottom: 1.5rem;
+    }
+    .hero-heading em { color: var(--color-primary); font-style: normal; }
+    .hero-questions { margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.25rem; }
+    .hero-question {
+      font-size: clamp(0.9375rem, 0.85rem + 0.4vw, 1.0625rem);
+      color: var(--color-text-muted);
+    }
+    .hero-question strong { color: var(--color-text); font-weight: 500; }
+    .hero-sub {
+      font-size: clamp(1rem, 0.9rem + 0.4vw, 1.125rem);
+      color: var(--color-text-muted); max-width: 58ch;
+      margin-bottom: 2.5rem; line-height: 1.7;
+    }
+    .hero-sub em { color: var(--color-text); font-style: normal; font-weight: 500; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .hero-scroll {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      color: var(--color-text-faint); font-size: 0.65rem; letter-spacing: 0.1em;
+    }
+    .hero-scroll-line {
+      display: block; width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--color-primary), transparent);
+    }
+
+    /* ─── EXPOSURE ─── */
+    .exposure-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px,100%), 1fr));
+      gap: 1.25rem; margin-bottom: 2.5rem;
+    }
+    .exposure-card {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .exposure-num {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+      color: var(--color-text-faint); margin-bottom: 0.875rem;
+    }
+    .exposure-title {
+      font-size: 1.0625rem; font-weight: 650; color: var(--color-text);
+      margin-bottom: 0.75rem; letter-spacing: -0.01em;
+    }
+    .exposure-body { font-size: 0.9375rem; color: var(--color-text-muted); line-height: 1.65; }
+    .exposure-incident {
+      display: flex; gap: 1.25rem; align-items: flex-start;
+      background: var(--color-warning-bg); border: 1px solid oklch(from var(--color-warning) l c h / 0.3);
+      border-radius: var(--radius-lg); padding: 1.5rem;
+    }
+    .incident-bar {
+      flex-shrink: 0; width: 3px; border-radius: var(--radius-full);
+      background: var(--color-warning); align-self: stretch; min-height: 40px;
+    }
+    .incident-label {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+      color: var(--color-warning); margin-bottom: 0.5rem;
+    }
+    .incident-text { font-size: 0.9375rem; color: var(--color-text-muted); line-height: 1.65; }
+    .incident-text strong { color: var(--color-text); }
+
+    /* ─── COMPARISON ─── */
+    .compare-table {
+      width: 100%; border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    .compare-table th, .compare-table td {
+      text-align: left; padding: 0.875rem 1rem;
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .compare-table thead th {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--color-text-faint); background: var(--color-surface);
+    }
+    .compare-table thead th:first-child { border-radius: var(--radius-md) 0 0 0; }
+    .compare-table thead th:last-child { border-radius: 0 var(--radius-md) 0 0; }
+    .col-feature { color: var(--color-text); font-weight: 500; }
+    .col-card { color: var(--color-text-muted); }
+    .col-attestify { background: oklch(from var(--color-primary) l c h / 0.04); }
+    .badge-none { color: var(--color-error); font-size: 0.875rem; }
+    .badge-yes { color: var(--color-success); font-size: 0.875rem; }
+    .compare-table tbody tr:last-child td { border-bottom: none; }
+    .compare-table tbody tr:hover td { background: var(--color-surface-offset); }
+
+    /* ─── HOW IT WORKS ─── */
+    .how-grid {
+      display: grid; gap: 3rem;
+      grid-template-columns: 1fr 1fr;
+    }
+    @media (max-width: 768px) { .how-grid { grid-template-columns: 1fr; } }
+    .how-steps { display: flex; flex-direction: column; gap: 2rem; }
+    .how-step { display: flex; gap: 1.25rem; }
+    .step-num {
+      flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+      background: var(--color-primary-highlight);
+      color: var(--color-primary); font-size: 0.8125rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-title { font-weight: 600; font-size: 0.9375rem; color: var(--color-text); margin-bottom: 0.375rem; }
+    .step-body { font-size: 0.9rem; color: var(--color-text-muted); line-height: 1.65; }
+    .how-diagram {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); padding: 1.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      box-shadow: var(--shadow-md);
+    }
+    .diagram-title {
+      font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em;
+      color: var(--color-text-faint); margin-bottom: 1.25rem; padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .diagram-row {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.5rem 0; border-bottom: 1px solid oklch(from var(--color-divider) l c h / 0.5);
+      font-size: 0.75rem;
+    }
+    .diagram-row:last-child { border-bottom: none; }
+    .diagram-label { color: var(--color-text-faint); min-width: 56px; }
+    .diagram-value { color: var(--color-text-muted); flex: 1; }
+    .diagram-status {
+      font-size: 0.6rem; font-weight: 700; letter-spacing: 0.08em;
+      padding: 2px 7px; border-radius: var(--radius-full);
+    }
+    .status-passed { background: var(--color-success-bg); color: var(--color-success); }
+    .status-blocked { background: var(--color-error-bg); color: var(--color-error); }
+    .status-anchored { background: var(--color-primary-highlight); color: var(--color-primary); }
+
+    /* ─── CODE SECTION ─── */
+    .code-grid {
+      display: grid; gap: 1.25rem;
+      grid-template-columns: 1fr 1fr;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 768px) { .code-grid { grid-template-columns: 1fr; } }
+    .code-block {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);
+    }
+    .code-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.75rem 1rem; border-bottom: 1px solid var(--color-divider);
+      background: var(--color-surface-offset);
+    }
+    .code-header-label { font-size: 0.75rem; font-weight: 500; color: var(--color-text-muted); font-family: 'JetBrains Mono', monospace; }
+    .code-header-badge {
+      font-size: 0.6rem; font-weight: 700; letter-spacing: 0.08em;
+      padding: 2px 7px; border-radius: var(--radius-full);
+    }
+    .badge-before { background: var(--color-warning-bg); color: var(--color-warning); }
+    .badge-after { background: var(--color-success-bg); color: var(--color-success); }
+    .code-body { padding: 1.25rem 1rem; overflow-x: auto; }
+    .code-body code { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.8; display: block; }
+    .code-line { display: block; }
+    .code-comment { color: var(--color-text-faint); }
+    .code-key { color: var(--color-primary); }
+    .code-str { color: var(--color-orange); }
+    .code-val { color: var(--color-error); }
+    .code-val-good { color: var(--color-success); }
+    .code-note { font-size: 0.9375rem; color: var(--color-text-muted); max-width: 60ch; }
+    .code-note strong { color: var(--color-text); }
+
+    /* ─── PHASE 2: SEE IT LIVE ─── */
+    .proof-section { background: var(--color-surface-offset); }
+    .proof-grid {
+      display: grid; gap: 1.25rem;
+      grid-template-columns: 1fr 1fr;
+    }
+    @media (max-width: 900px) { .proof-grid { grid-template-columns: 1fr; } }
+    .proof-card {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .proof-card-title {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--color-text-faint); margin-bottom: 1rem; padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .proof-policy-grid { display: flex; flex-direction: column; gap: 0.5rem; }
+    .proof-policy-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.875rem; }
+    .proof-policy-key { color: var(--color-text-muted); font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+    .proof-policy-val { color: var(--color-text); font-weight: 500; }
+    .proof-event {
+      display: flex; align-items: flex-start; gap: 0.875rem;
+      padding: 1rem 1.25rem; border-radius: var(--radius-md); margin-bottom: 0.75rem;
+    }
+    .proof-event:last-child { margin-bottom: 0; }
+    .proof-event-allowed { background: var(--color-success-bg); border: 1px solid oklch(from var(--color-success) l c h / 0.25); }
+    .proof-event-blocked { background: var(--color-error-bg); border: 1px solid oklch(from var(--color-error) l c h / 0.25); }
+    .proof-event-icon {
+      flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 0.875rem;
+    }
+    .proof-event-allowed .proof-event-icon { background: oklch(from var(--color-success) l c h / 0.2); color: var(--color-success); }
+    .proof-event-blocked .proof-event-icon { background: oklch(from var(--color-error) l c h / 0.2); color: var(--color-error); }
+    .proof-event-body { flex: 1; }
+    .proof-event-label {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+    .proof-event-allowed .proof-event-label { color: var(--color-success); }
+    .proof-event-blocked .proof-event-label { color: var(--color-error); }
+    .proof-event-desc { font-size: 0.875rem; color: var(--color-text-muted); line-height: 1.5; }
+    .proof-event-desc strong { color: var(--color-text); font-weight: 500; }
+    .proof-event-meta {
+      font-size: 0.75rem; color: var(--color-text-faint); margin-top: 0.375rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .proof-receipt {
+      background: var(--color-surface-2); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); padding: 1.5rem; grid-column: 1 / -1;
+    }
+    @media (max-width: 900px) { .proof-receipt { grid-column: auto; } }
+    .proof-receipt-rows { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .proof-receipt-row { display: flex; gap: 1rem; align-items: baseline; font-size: 0.8125rem; }
+    .proof-receipt-key {
+      color: var(--color-text-faint); font-family: 'JetBrains Mono', monospace;
+      min-width: 120px; font-size: 0.75rem;
+    }
+    .proof-receipt-val { color: var(--color-text-muted); font-family: 'JetBrains Mono', monospace; word-break: break-all; }
+    .proof-receipt-val.hash { font-size: 0.7rem; color: var(--color-text-faint); }
+    .proof-receipt-val.highlight { color: var(--color-primary); font-weight: 500; }
+    .proof-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.5rem; }
+    .proof-scenario {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); padding: 1.5rem; grid-column: 1 / -1;
+      display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: start;
+    }
+    @media (max-width: 900px) { .proof-scenario { grid-column: auto; grid-template-columns: 1fr; } }
+    .proof-scenario-badge {
+      display: inline-flex; align-items: center; gap: 0.375rem;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--color-primary); padding: 0.375rem 0.75rem;
+      border-radius: var(--radius-full); border: 1px solid var(--color-primary-highlight);
+      background: oklch(from var(--color-primary) l c h / 0.06); white-space: nowrap;
+    }
+    .proof-scenario-text { font-size: 0.9375rem; color: var(--color-text-muted); line-height: 1.65; }
+    .proof-scenario-text strong { color: var(--color-text); }
+
+    /* ─── PRICING ─── */
+    .pricing-grid {
+      display: grid; gap: 1.25rem;
+      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    }
+    .pricing-card {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); padding: 2rem;
+      display: flex; flex-direction: column; gap: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .pricing-card.featured {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 1px var(--color-primary), var(--shadow-md);
+      background: oklch(from var(--color-primary) l c h / 0.04);
+    }
+    .plan-name { font-size: 0.8125rem; font-weight: 600; color: var(--color-text-muted); letter-spacing: 0.02em; }
+    .pricing-card.featured .plan-name { color: var(--color-primary); }
+    .plan-price { font-size: clamp(1.75rem, 1rem + 2vw, 2.25rem); font-weight: 700; color: var(--color-text); letter-spacing: -0.02em; }
+    .plan-price span { font-size: 0.875rem; font-weight: 400; color: var(--color-text-muted); }
+    .plan-desc { font-size: 0.875rem; color: var(--color-text-muted); line-height: 1.6; }
+    .plan-features { display: flex; flex-direction: column; gap: 0.625rem; flex: 1; }
+    .plan-features li { display: flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; color: var(--color-text-muted); }
+    .feat-check { width: 16px; height: 16px; flex-shrink: 0; color: var(--color-success); }
+    .plan-cta { margin-top: auto; }
+
+    /* ─── FINAL CTA ─── */
+    .cta-section { background: var(--color-surface-offset); }
+    .cta-inner { max-width: 640px; margin-inline: auto; text-align: center; }
+    .cta-heading {
+      font-size: clamp(1.75rem, 1rem + 2.5vw, 3rem);
+      font-weight: 800; letter-spacing: -0.025em; color: var(--color-text); margin-bottom: 1rem;
+    }
+    .cta-sub { font-size: 1rem; color: var(--color-text-muted); margin-bottom: 2rem; max-width: 48ch; margin-inline: auto; line-height: 1.65; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-bottom: 1.25rem; }
+    .cta-footnote { font-size: 0.8125rem; color: var(--color-text-faint); }
+
+    /* ─── FOOTER ─── */
+    .footer { padding-block: 2.5rem; border-top: 1px solid var(--color-divider); }
+    .footer-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-logo {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.875rem; font-weight: 500; color: var(--color-text-muted);
+      transition: color var(--transition);
+    }
+    .footer-logo:hover { color: var(--color-text); }
+    .footer-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .footer-links a { font-size: 0.875rem; color: var(--color-text-faint); transition: color var(--transition); }
+    .footer-links a:hover { color: var(--color-text-muted); }
+    .footer-copy { font-size: 0.8125rem; color: var(--color-text-faint); }
+  </style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav class="nav" role="navigation" aria-label="Main">
+  <div class="nav-inner">
+    <a href="https://attestifyos.com" class="nav-logo" target="_blank" rel="noopener noreferrer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2L3 7v5c0 5.25 3.87 10.16 9 11.36C17.13 22.16 21 17.25 21 12V7l-9-5z"
+          stroke="currentColor" stroke-width="2" stroke-linejoin="round" class="nav-logo-mark"/>
+        <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Attestify
+      <span class="nav-badge">x402</span>
+    </a>
+    <div class="nav-actions">
+      <a href="https://attestifyos.com/docs" class="nav-link" target="_blank" rel="noopener noreferrer">Docs</a>
+      <a href="https://attestifyos.com/pricing" class="nav-link" target="_blank" rel="noopener noreferrer">Pricing</a>
+      <button class="theme-toggle" aria-label="Switch theme" data-theme-toggle>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+      </button>
+      <a href="https://attestifyos.com/signup" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Get started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+        Built on x402 — live today
+      </div>
+      <h1 class="hero-heading" id="hero-heading">
+        Your agents<br>shouldn't have<br><em>your card.</em>
+      </h1>
+      <div class="hero-questions" role="list" aria-label="Risk questions">
+        <div class="hero-question" role="listitem"><strong>How much did your agents spend last week?</strong></div>
+        <div class="hero-question" role="listitem"><strong>On what, exactly?</strong></div>
+        <div class="hero-question" role="listitem"><strong>Could you have stopped them?</strong></div>
+      </div>
+      <p class="hero-sub">
+        Attestify gives every AI agent its own programmable USDC wallet — with hard spend caps, a
+        cryptographic audit trail, and policy enforcement that runs <em>before</em> the payment fires.
+        Not a log you check on Monday. Governance that runs in the payment loop.
+      </p>
+      <div class="hero-ctas">
+        <a href="https://attestifyos.com/signup" class="btn btn-primary btn-lg" target="_blank" rel="noopener noreferrer">
+          Set up your first agent wallet
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="/card-agents-demo.html" class="btn btn-outline btn-lg">See a live demo</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll" aria-hidden="true">
+    <span class="hero-scroll-line"></span>
+    <span style="font-size:0.65rem;letter-spacing:0.1em">SCROLL</span>
+  </div>
+</section>
+
+<!-- ─── EXPOSURE ─── -->
+<section class="section exposure" aria-labelledby="exposure-heading">
+  <div class="container">
+    <p class="section-label">The risk you're carrying</p>
+    <h2 class="section-heading" id="exposure-heading">What "agent with card access" actually means</h2>
+    <p class="section-sub">Three distinct groups are running AI agents on personal or corporate cards right now — each with a different exposure profile, all with the same root problem.</p>
+    <div class="exposure-grid">
+      <div class="exposure-card">
+        <div class="exposure-num">01 / SOLO DEVELOPER</div>
+        <h3 class="exposure-title">One runaway loop. One surprise bill.</h3>
+        <p class="exposure-body">You've attached your personal card to Claude Code, Cursor, or Windsurf. The agent has unrestricted spend access. You have no visibility into what it spent last week, no way to enforce a daily cap programmatically, and no audit trail if something goes wrong.</p>
+      </div>
+      <div class="exposure-card">
+        <div class="exposure-num">02 / STARTUP TEAM</div>
+        <h3 class="exposure-title">Nobody can explain the bill.</h3>
+        <p class="exposure-body">A shared corporate card. Multiple developers, each running autonomous agents. Finance has no visibility. No per-agent budget. When the month-end Anthropic invoice arrives, nobody can reconstruct the line items. This is a compliance problem — and it gets worse as you scale.</p>
+      </div>
+      <div class="exposure-card">
+        <div class="exposure-num">03 / ENTERPRISE SHADOW IT</div>
+        <h3 class="exposure-title">Outside procurement. Outside policy.</h3>
+        <p class="exposure-body">Engineers inside larger organisations obtained card approval for AI tools but operate entirely outside procurement, security, and audit processes. As agent autonomy increases, this becomes a governance and liability exposure that legal will eventually need to address.</p>
+      </div>
+    </div>
+    <div class="exposure-incident" role="note" aria-label="Real incident example">
+      <div class="incident-bar" aria-hidden="true"></div>
+      <div>
+        <div class="incident-label">INCIDENT — REAL PATTERN</div>
+        <p class="incident-text"><strong>A loop with a bug ran 847 API calls over a weekend.</strong> The developer found out on Monday when the card statement arrived. There was no alert, no cap, no receipt — just a $2,400 charge and a guessing game about which agent, which task, which run.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── COMPARISON ─── -->
+<section class="section compare-section" aria-labelledby="compare-heading">
+  <div class="container">
+    <p class="section-label">Side by side</p>
+    <h2 class="section-heading" id="compare-heading">Card vs. Attestify x402</h2>
+    <p class="section-sub">The switch isn't from one payment method to another. It's from zero governance to a full audit and policy layer.</p>
+    <div style="overflow-x:auto">
+      <table class="compare-table" aria-label="Comparison of card payments vs Attestify x402">
+        <thead>
+          <tr>
+            <th class="col-feature">Capability</th>
+            <th>Card attached to agent</th>
+            <th class="col-attestify">Attestify x402</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-feature">Spend cap</td>
+            <td class="col-card"><span class="badge-none">&#x2717; Card limit only</span></td>
+            <td class="col-attestify"><span class="badge-yes">&#x2713; Per-agent, per-task, per-day</span></td>
+          </tr>
+          <tr>
+            <td class="col-feature">Audit trail</td>
+            <td class="col-card"><span class="badge-none">&#x2717; Card statement (opaque)</span></td>
+            <td class="col-attestify"><span class="badge-yes">&#x2713; Cryptographic ledger, on-chain anchored</span></td>
+          </tr>
+          <tr>
+            <td class="col-feature">Policy enforcement</td>
+            <td class="col-card"><span class="badge-none">&#x2717; None</span></td>
+            <td class="col-attestify"><span class="badge-yes">&#x2713; Pre-payment governance check</span></td>
+          </tr>
+          <tr>
+            <td class="col-feature">Multi-agent isolation</td>
+            <td class="col-card"><span class="badge-none">&#x2717; All agents on same card</span></td>
+            <td class="col-attestify"><span class="badge-yes">&#x2713; Each agent has isolated identity + budget</span></td>
+          </tr>
+          <tr>
+            <td class="col-feature">Who ran what?</td>
+            <td class="col-card"><span class="badge-none">&#x2717; Unknown</span></td>
+            <td class="col-attestify"><span class="badge-yes">&#x2713; Agent ID signed into every receipt</span></td>
+          </tr>
+          <tr>
+            <td class="col-feature">Setup</td>
+            <td class="col-card">Already done (that's the problem)</td>
+            <td class="col-attestify"><span class="badge-yes">&#x2713; Two MCP config lines</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ─── HOW IT WORKS ─── -->
+<section class="section how-section" aria-labelledby="how-heading">
+  <div class="container">
+    <p class="section-label">How it works</p>
+    <h2 class="section-heading" id="how-heading">Policy runs before the payment fires</h2>
+    <p class="section-sub">Instead of giving your agent a card number, you give it a USDC spending account with rules. The rules execute in the payment loop — not in a log you check after the fact.</p>
+    <div class="how-grid">
+      <div class="how-steps">
+        <div class="how-step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Agent requests a payment</div>
+            <p class="step-body">Your AI agent (Claude, GPT, or any MCP-compatible model) initiates a spend request for an action — an API call, a tool invocation, a service.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Attestify evaluates the policy</div>
+            <p class="step-body">Before the payment executes, Attestify checks the request against the agent's policy: daily cap, per-task limit, allowed services, spend velocity. If the policy fails — the payment is blocked. Not logged. Blocked.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">USDC settles via x402</div>
+            <p class="step-body">Approved payments settle in USDC over the x402 protocol. No card number. No shared credential. Each agent has an isolated wallet identity.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <div class="step-title">Receipt anchored on-chain</div>
+            <p class="step-body">Every transaction produces a cryptographic receipt — hashed, signed with the agent's identity, and optionally anchored on-chain. Your audit trail is tamperproof by construction.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="how-diagram" aria-label="Live policy evaluation example">
+          <div class="diagram-title">LIVE POLICY EVALUATION — EXAMPLE RUN</div>
+          <div class="diagram-row">
+            <div class="diagram-label">agent_id</div>
+            <div class="diagram-value">research-agent-07</div>
+          </div>
+          <div class="diagram-row">
+            <div class="diagram-label">request</div>
+            <div class="diagram-value">api.openai.com — $0.14</div>
+            <div class="diagram-status status-passed">PASSED</div>
+          </div>
+          <div class="diagram-row">
+            <div class="diagram-label">request</div>
+            <div class="diagram-value">api.openai.com — $0.31</div>
+            <div class="diagram-status status-passed">PASSED</div>
+          </div>
+          <div class="diagram-row">
+            <div class="diagram-label">request</div>
+            <div class="diagram-value">loop-detect — $18.40</div>
+            <div class="diagram-status status-blocked">BLOCKED</div>
+          </div>
+          <div class="diagram-row">
+            <div class="diagram-label">policy</div>
+            <div class="diagram-value">daily_cap: $5.00 — exceeded</div>
+          </div>
+          <div class="diagram-row">
+            <div class="diagram-label">receipt</div>
+            <div class="diagram-value" style="font-size:0.65rem;word-break:break-all;color:var(--color-text-faint)">0x7f3a&#x2026;d4e2 anchored Base chain</div>
+            <div class="diagram-status status-anchored">ON-CHAIN</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CODE SWITCH ─── -->
+<section class="section code-section" aria-labelledby="switch-heading">
+  <div class="container">
+    <p class="section-label">Two config lines</p>
+    <h2 class="section-heading" id="switch-heading">The switch is a technical triviality</h2>
+    <p class="section-sub">Your agent API doesn't change. You're replacing the credential your agent uses to pay — from an unsecured card variable to a governed Attestify wallet.</p>
+    <div class="code-grid">
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-header-label">mcp-config.json &mdash; BEFORE</span>
+          <span class="code-header-badge badge-before">card exposed</span>
+        </div>
+        <div class="code-body"><code>
+<span class="code-line"><span class="code-comment">// Warning: Card credential in environment</span></span>
+<span class="code-line"><span class="code-comment">// No spend cap. No audit trail.</span></span>
+<span class="code-line"><span class="code-comment">// No policy enforcement.</span></span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">{</span>
+<span class="code-line">&nbsp;&nbsp;<span class="code-key">"mcpServers"</span>: {</span>
+<span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-key">"payments"</span>: {</span>
+<span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-key">"env"</span>: {</span>
+<span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-key">"PAYMENT_METHOD"</span>: <span class="code-val">"CARD_4242_****"</span>,</span>
+<span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-key">"SPEND_LIMIT"</span>: <span class="code-val">"none"</span></span>
+<span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span>
+<span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;}</span>
+<span class="code-line">&nbsp;&nbsp;}</span>
+<span class="code-line">}</span>
+        </code></div>
+      </div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-header-label">mcp-config.json &mdash; AFTER</span>
+          <span class="code-header-badge badge-after">governed</span>
+        </div>
+        <div class="code-body"><code>
+<span class="code-line"><span class="code-comment">// Attestify wallet — policy enforced</span></span>
+<span class="code-line"><span class="code-comment">// Hard cap. Full audit. On-chain receipts.</span></span>
+<span class="code-line"><span class="code-comment">// Agent API unchanged.</span></span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">{</span>
+<span class="code-line">&nbsp;&nbsp;<span class="code-key">"mcpServers"</span>: {</span>
+<span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-key">"attestify"</span>: {</span>
+<span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-key">"command"</span>: <span class="code-str">"npx @attestify/mcp"</span>,</span>
+<span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-key">"env"</span>: {</span>
+<span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-key">"ATTESTIFY_KEY"</span>: <span class="code-val-good">"atst_live_..."</span></span>
+<span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span>
+<span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;}</span>
+<span class="code-line">&nbsp;&nbsp;}</span>
+<span class="code-line">}</span>
+        </code></div>
+      </div>
+    </div>
+    <p class="code-note"><strong>That's it.</strong> Spend policy, wallet isolation, and cryptographic receipts activate automatically. Your agent never touches a card number again.</p>
+  </div>
+</section>
+
+<!-- ─── PHASE 2: SEE IT LIVE ─── -->
+<section class="section proof-section" id="see-it-live" aria-labelledby="proof-heading">
+  <div class="container">
+    <p class="section-label">See it live</p>
+    <h2 class="section-heading" id="proof-heading">A governed agent run, step by step</h2>
+    <p class="section-sub">A research agent ran a vendor-evaluation task under active Attestify policy. Two moments from that run — one allowed, one blocked before spend.</p>
+
+    <div class="proof-grid">
+
+      <!-- Scenario context -->
+      <div class="proof-scenario">
+        <div class="proof-scenario-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          Run context
+        </div>
+        <div class="proof-scenario-text">
+          <strong>Agent:</strong> vendor-eval-agent-03 &nbsp;&middot;&nbsp;
+          <strong>Task:</strong> Research and shortlist API data providers for Q3 procurement &nbsp;&middot;&nbsp;
+          <strong>Tenant:</strong> acme-corp &nbsp;&middot;&nbsp;
+          <strong>Run ID:</strong> <span style="font-family:'JetBrains Mono',monospace;font-size:0.8em">req_9f2a4c7b</span>
+        </div>
+      </div>
+
+      <!-- Policy card -->
+      <div class="proof-card">
+        <div class="proof-card-title">Active policy &mdash; vendor-eval-agent-03</div>
+        <div class="proof-policy-grid">
+          <div class="proof-policy-row">
+            <span class="proof-policy-key">per_task_cap</span>
+            <span class="proof-policy-val">$8.00</span>
+          </div>
+          <div class="proof-policy-row">
+            <span class="proof-policy-key">daily_cap</span>
+            <span class="proof-policy-val">$25.00</span>
+          </div>
+          <div class="proof-policy-row">
+            <span class="proof-policy-key">allowed_services</span>
+            <span class="proof-policy-val">market-data, public-api</span>
+          </div>
+          <div class="proof-policy-row">
+            <span class="proof-policy-key">notify_on_block</span>
+            <span class="proof-policy-val">finance@acme-corp.com</span>
+          </div>
+          <div class="proof-policy-row">
+            <span class="proof-policy-key">policy_rule</span>
+            <span class="proof-policy-val">approval_required &gt; $5.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Governed events -->
+      <div class="proof-card">
+        <div class="proof-card-title">Governed payment events</div>
+
+        <div class="proof-event proof-event-allowed" role="region" aria-label="Allowed payment event">
+          <div class="proof-event-icon" aria-hidden="true">&#x2713;</div>
+          <div class="proof-event-body">
+            <div class="proof-event-label">Allowed &mdash; payment executed</div>
+            <div class="proof-event-desc">
+              Agent requested <strong>api.marketdata.app &mdash; $1.40</strong> for vendor pricing data.
+              Policy passed. The payment fired. The decision was logged with the agent identity that initiated it.
+            </div>
+            <div class="proof-event-meta">approval_request_id: apr_c3d1e &middot; status: approved &middot; $1.40 settled</div>
+          </div>
+        </div>
+
+        <div class="proof-event proof-event-blocked" role="region" aria-label="Blocked payment event">
+          <div class="proof-event-icon" aria-hidden="true">&#x2717;</div>
+          <div class="proof-event-body">
+            <div class="proof-event-label">Blocked &mdash; payment never fired</div>
+            <div class="proof-event-desc">
+              Agent attempted <strong>api.deepresearch.io &mdash; $14.00</strong>.
+              The request exceeded the per-task cap and the service class was not in the allowed list.
+              The payment never fired. The request was stopped in the control path.
+            </div>
+            <div class="proof-event-meta">approval_request_id: apr_f7a9b &middot; status: blocked &middot; notified finance@acme-corp.com</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit artifact -->
+      <div class="proof-receipt" role="region" aria-label="Audit artifact">
+        <div class="proof-card-title">Audit artifact &mdash; approval_requests record</div>
+        <div class="proof-receipt-rows">
+          <div class="proof-receipt-row">
+            <span class="proof-receipt-key">run_id</span>
+            <span class="proof-receipt-val">req_9f2a4c7b</span>
+          </div>
+          <div class="proof-receipt-row">
+            <span class="proof-receipt-key">agent_id</span>
+            <span class="proof-receipt-val highlight">vendor-eval-agent-03</span>
+          </div>
+          <div class="proof-receipt-row">
+            <span class="proof-receipt-key">tenant</span>
+            <span class="proof-receipt-val">acme-corp</span>
+          </div>
+          <div class="proof-receipt-row">
+            <span class="proof-receipt-key">decision</span>
+            <span class="proof-receipt-val highlight">blocked</span>
+          </div>
+          <div class="proof-receipt-row">
+            <span class="proof-receipt-key">policy_rule</span>
+            <span class="proof-receipt-val">per_task_cap exceeded + service_class mismatch</span>
+          </div>
+          <div class="proof-receipt-row">
+            <span class="proof-receipt-key">notification</span>
+            <span class="proof-receipt-val">webhook dispatched &rarr; finance@acme-corp.com</span>
+          </div>
+          <div class="proof-receipt-row">
+            <span class="proof-receipt-key">receipt_hash</span>
+            <span class="proof-receipt-val hash">0x4a7f3c2e9d1b6a8f&#x2026;e3c5d2</span>
+          </div>
+          <div class="proof-receipt-row">
+            <span class="proof-receipt-key">anchored</span>
+            <span class="proof-receipt-val highlight">Base chain &mdash; block 12847391</span>
+          </div>
+        </div>
+        <p style="font-size:0.8125rem;color:var(--color-text-muted);line-height:1.6;margin-bottom:0">
+          Finance and security have a durable trail, not a guess after the fact.
+          The record above is what the <code style="font-size:0.75rem;background:var(--color-surface-offset);padding:1px 5px;border-radius:3px">approval_requests</code> table holds for every governed run &mdash; exportable as CSV or NDJSON from the audit console.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="proof-ctas">
+      <a href="/card-agents-demo.html" class="btn btn-primary btn-lg">
+        View full replay
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="https://attestifyos.com/demo" class="btn btn-outline btn-lg" target="_blank" rel="noopener noreferrer">Book a live demo</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PRICING ─── -->
+<section class="section pricing-section" aria-labelledby="pricing-heading">
+  <div class="container">
+    <p class="section-label">Pricing</p>
+    <h2 class="section-heading" id="pricing-heading">Start free. Scale with your agents.</h2>
+    <p class="section-sub">Every plan includes wallet isolation, spend caps, and a cryptographic audit trail. Upgrade as your agent fleet grows or your risk requirements increase.</p>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="plan-name">Risk Core</div>
+        <div class="plan-price">Free<span> / month</span></div>
+        <p class="plan-desc">For solo developers getting governed. One agent wallet, hard spend cap, full receipt trail.</p>
+        <ul class="plan-features" role="list">
+          <li><svg class="feat-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>1 agent wallet</li>
+          <li><svg class="feat-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Daily spend cap enforcement</li>
+          <li><svg class="feat-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Cryptographic receipt trail</li>
+          <li><svg class="feat-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>MCP-native setup</li>
+        </ul>
+        <div class="plan-cta">
+          <a href="https://attestifyos.com/signup" class="btn btn-outline" style="width:100%;justify-content:center" target="_blank" rel="noopener noreferrer">Get started free</a>
+        </div>
+      </div>
+      <div class="pricing-card featured">
+        <div class="plan-name">Risk Pro</div>
+        <div class="plan-price">$49<span> / month</span></div>
+        <p class="plan-desc">For teams with multiple agents. Full wallet isolation, policy engine, audit console, and on-chain anchoring.</p>
+        <ul class="plan-features" role="list">
+          <li><svg class="feat-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Unlimited agent wallets</li>
+          <li><svg class="feat-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Per-task + per-agent policy</li>
+          <li><svg class="feat-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>On-chain receipt anchoring (Base)</li>
+          <li><svg class="feat-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Approval audit dashboard</li>
+          <li><svg class="feat-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Multi-tenant team isolation</li>
+        </ul>
+        <div class="plan-cta">
+          <a href="https://attestifyos.com/signup?plan=pro" class="btn btn-primary" style="width:100%;justify-content:center" target="_blank" rel="noopener noreferrer">Start Risk Pro</a>
+        </div>
+      </div>
+      <div class="pricing-card">
+        <div class="plan-name">Risk Pro Predictive</div>
+        <div class="plan-price">$149<span> / month</span></div>
+        <p class="plan-desc">For teams running agents at scale. ML-powered anomaly detection on spend patterns — catch runaway loops before they complete.</p>
+        <ul class="plan-features" role="list">
+          <li><svg class="feat-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Everything in Risk Pro</li>
+          <li><svg class="feat-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Predictive risk scoring (ML)</li>
+          <li><svg class="feat-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Spend velocity anomaly detection</li>
+          <li><svg class="feat-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Proactive alerts before cap hit</li>
+          <li><svg class="feat-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Enterprise audit export (CSV/NDJSON)</li>
+        </ul>
+        <div class="plan-cta">
+          <a href="https://attestifyos.com/signup?plan=predictive" class="btn btn-outline" style="width:100%;justify-content:center" target="_blank" rel="noopener noreferrer">Start Predictive</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FINAL CTA ─── -->
+<section class="section cta-section" aria-labelledby="cta-heading">
+  <div class="container">
+    <div class="cta-inner">
+      <h2 class="cta-heading" id="cta-heading">Your agents are running.<br>Are you governing them?</h2>
+      <p class="cta-sub">Switch from card to Attestify in two config lines. Hard spend caps and a cryptographic audit trail activate immediately.</p>
+      <div class="cta-actions">
+        <a href="https://attestifyos.com/signup" class="btn btn-primary btn-lg" target="_blank" rel="noopener noreferrer">
+          Set up your first agent wallet
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="https://attestifyos.com/demo" class="btn btn-ghost btn-lg" target="_blank" rel="noopener noreferrer">See a live demo</a>
+      </div>
+      <p class="cta-footnote">Free tier available &mdash; no card required to start.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <a href="https://attestifyos.com" class="footer-logo" target="_blank" rel="noopener noreferrer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-label="Attestify logo">
+          <path d="M12 2L3 7v5c0 5.25 3.87 10.16 9 11.36C17.13 22.16 21 17.25 21 12V7l-9-5z"
+            stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="color:var(--color-primary)"/>
+          <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Attestify OS
+      </a>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="https://attestifyos.com/docs" target="_blank" rel="noopener noreferrer">Docs</a>
+        <a href="https://attestifyos.com/pricing" target="_blank" rel="noopener noreferrer">Pricing</a>
+        <a href="https://github.com/attestifyagent/attestify-mcp" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://twitter.com/AttestifyOS" target="_blank" rel="noopener noreferrer">Twitter</a>
+      </nav>
+      <span class="footer-copy">&copy; 2026 Attestify OS. Built on x402.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const t=document.querySelector('[data-theme-toggle]');
+  const r=document.documentElement;
+  let d=r.getAttribute('data-theme')||'dark';
+  function setIcon(m){
+    if(!t)return;
+    t.innerHTML=m==='dark'
+      ?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      :'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    t.setAttribute('aria-label','Switch to '+(m==='dark'?'light':'dark')+' mode');
+  }
+  setIcon(d);
+  if(t){
+    t.addEventListener('click',function(){
+      d=d==='dark'?'light':'dark';
+      r.setAttribute('data-theme',d);
+      setIcon(d);
+    });
+  }
+  if('IntersectionObserver' in window){
+    const obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          e.target.style.opacity='1';
+          e.target.style.transform='translateY(0)';
+          obs.unobserve(e.target);
+        }
+      });
+    },{threshold:0.08,rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.exposure-card,.pricing-card,.how-step,.code-block,.proof-card,.proof-scenario,.proof-receipt,.proof-event').forEach(function(el){
+      el.style.opacity='0';
+      el.style.transform='translateY(20px)';
+      el.style.transition='opacity 0.45s ease,transform 0.45s ease';
+      obs.observe(el);
+    });
+  }
+})();
+</script>
+</body>
+</html>
