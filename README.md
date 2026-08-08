@@ -4,7 +4,7 @@
 
 Attestify OS MCP package — connect Claude Desktop, Cursor, VS Code Copilot, and any MCP-compatible host to governed, receipted, verified AI lane execution.
 
-**Live base URL:** `https://attestify-os.vercel.app`
+**Live base URL:** `https://attestifyos.com`
 
 ## Why Attestify vs. observability tools
 
@@ -46,7 +46,7 @@ const result = await attestify.run({
 }, process.env.ATTESTIFY_API_KEY);
 
 console.log(`Grade: ${result.verification.grade}`);
-console.log(`Receipt: https://attestify-os.vercel.app${result.receipt_url}`);
+console.log(`Receipt: https://attestifyos.com${result.receipt_url}`);
 console.log(`Output: ${result.output}`);
 ```
 
@@ -100,7 +100,7 @@ Receipt: {receipt_url} | Budget: {budget_outcome.within_budget}
 
 ## Links
 
-- **Homepage:** https://attestify-os.vercel.app
-- **OpenAPI spec:** https://attestify-os.vercel.app/openapi.json
-- **x402 discovery:** https://attestify-os.vercel.app/.well-known/x402.json
+- **Homepage:** https://attestifyos.com
+- **OpenAPI spec:** https://attestifyos.com/openapi.json
+- **x402 discovery:** https://attestifyos.com/.well-known/x402.json
 - **TypeScript SDK:** https://github.com/attestifyagent/attestify-sdk

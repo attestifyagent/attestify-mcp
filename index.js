@@ -5,7 +5,7 @@
  * governed execution API from any MCP-compatible host
  * (Claude Desktop, Cursor, VS Code Copilot, etc.).
  *
- * Live base URL: https://attestify-os.vercel.app
+ * Live base URL: https://attestifyos.com
  * Primary endpoint: POST /api/run
  * Discovery: GET /api/capabilities
  * OpenAPI: GET /openapi.json
@@ -14,7 +14,7 @@
 
 'use strict';
 
-const BASE_URL = 'https://attestify-os.vercel.app';
+const BASE_URL = 'https://attestifyos.com';
 
 /**
  * Run a governed, receipted, verified lane task via Attestify OS.
