@@ -1,58 +1,16 @@
 # @attestifyagent/attestify-mcp
 
-> The only agent execution layer that enforces governance before consequences land.
+> MCP server exposing Attestify OS agents as callable tools for Claude Desktop, Cursor, Windsurf, and any MCP-compatible host.
 
-Attestify OS MCP package — connect Claude Desktop, Cursor, VS Code Copilot, and any MCP-compatible host to governed, receipted, verified AI lane execution.
+Attestify OS is infrastructure for AI agents operating in financial, compliance, and regulated workflows. Every governed run delivers: routing → governance enforcement → budget check → SLA check → execution → output verification → immutable receipt → on-chain settlement evidence.
 
 **Live base URL:** `https://attestifyos.com`
 
-## Why Attestify vs. observability tools
-
-| | Observability tools | Attestify |
-|---|---|---|
-| Timing | After the fact | Before consequences land |
-| Budget enforcement | Alert only | Hard block |
-| Policy enforcement | Log only | Enforce at execution |
-| Receipts | No | Immutable, per run |
-| Lane reputation | No | Derived from receipt history |
-| x402 native | No | Yes |
+This package is a real [Model Context Protocol](https://modelcontextprotocol.io) stdio server — your MCP host spawns it as a subprocess and talks JSON-RPC to it directly. It is not a plain HTTP client library.
 
 ## Quick start
 
-```bash
-npm install @attestifyagent/attestify-mcp
-```
-
-```javascript
-const attestify = require('@attestifyagent/attestify-mcp');
-
-// Check capabilities first (free)
-const caps = await attestify.capabilities();
-console.log(caps.trust_signals);
-
-// Get pre-flight routing intel (free)
-const intel = await attestify.routingIntel({
-  intent: 'Analyse this contract for risk clauses',
-  task_type: 'analysis'
-});
-
-// Run governed execution (paid via x402)
-const result = await attestify.run({
-  session_id: 'my-session-001',
-  intent: 'Analyse this contract for risk clauses',
-  lane_id: 'analyst-v1',
-  constraints: { max_cost_usdc: 0.03, priority: 'quality' },
-  options: { verify: true, include_memory: true }
-}, process.env.ATTESTIFY_API_KEY);
-
-console.log(`Grade: ${result.verification.grade}`);
-console.log(`Receipt: https://attestifyos.com${result.receipt_url}`);
-console.log(`Output: ${result.output}`);
-```
-
-## MCP config (Claude Desktop / Cursor / VS Code Copilot)
-
-Add to your MCP config file:
+Add to your MCP host's config (e.g. Claude Desktop's `claude_desktop_config.json`):
 
 ```json
 {
@@ -61,46 +19,47 @@ Add to your MCP config file:
       "command": "npx",
       "args": ["-y", "@attestifyagent/attestify-mcp"],
       "env": {
-        "ATTESTIFY_API_KEY": "your-tenant-key-here"
+        "ATTESTIFY_BASE_URL": "https://attestifyos.com",
+        "ATTESTIFY_API_KEY":  "<your-tenant-api-key>"
       }
     }
   }
 }
 ```
 
-## Agent-to-human escalation
+`ATTESTIFY_API_KEY` is a tenant API key issued via `POST /api/keys` — it's sent as the `X-API-Key` header on every run. Without one, runs are unauthenticated and subject to the plan/x402 limits that apply to anonymous callers.
 
-After every run, surface these fields to human operators:
+## Tools
 
-```
-Task completed via Attestify verified execution.
-Grade: {verification.grade} | Policy: {policy_applied}
-Receipt: {receipt_url} | Budget: {budget_outcome.within_budget}
-```
+### `attestify_research`
+
+Runs a deep research query through the Attestify Research Agent (`researcher-v2`) via `POST /api/run`. Returns a structured briefing with executive summary, key findings, and caveats. Each call is metered at $0.023 USDC and logged to the Attestify evidence ledger.
+
+**Arguments:**
+
+| Field | Required | Description |
+|---|---|---|
+| `query` | Yes | The research question, topic, or subject to investigate. |
+| `url` | No | Optional source URL to include as context for the research run. |
+| `session_id` | No | Optional session ID for conversation continuity. |
+
+**Returns:** a JSON blob with `summary`, `loop_id`, `run_id`, `input_hash`, `output_hash`, `price_usdc`, `agent_id`, `receipt_url`, and `created_at`.
 
 ## Enterprise self-serve
+
+Issue a tenant key, set a budget, attach policies — every subsequent run through this server is auto-governed:
 
 ```
 1. POST /api/keys      → issue tenant API key
 2. POST /api/budgets   → set USDC spend ceiling
 3. POST /api/policies  → attach governance rules
-4. POST /api/run       → every run auto-enforced
+4. (this MCP server)   → every run auto-enforced
 ```
-
-## API
-
-| Method | Description |
-|---|---|
-| `run(params, apiKey)` | Execute a governed, receipted, verified lane task |
-| `routingIntel(params)` | Pre-flight routing and cost intelligence (free) |
-| `capabilities()` | Machine-readable capability manifest (free) |
-| `pricing()` | Current pricing matrix (free) |
-| `getReceipt(id)` | Fetch a receipt by run_id or loop_id |
-| `getReputation(laneId)` | Lane reputation score and grade |
 
 ## Links
 
 - **Homepage:** https://attestifyos.com
+- **Quickstart:** https://attestifyos.com/quickstart
 - **OpenAPI spec:** https://attestifyos.com/openapi.json
 - **x402 discovery:** https://attestifyos.com/.well-known/x402.json
-- **TypeScript SDK:** https://github.com/attestifyagent/attestify-sdk
+- **GitHub:** https://github.com/attestifyagent/attestify-mcp
