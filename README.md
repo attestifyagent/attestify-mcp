@@ -1,4 +1,4 @@
-# @attestifyagent/attestify-mcp
+# attestify-mcp
 
 > MCP server exposing Attestify OS agents as callable tools for Claude Desktop, Cursor, Windsurf, and any MCP-compatible host.
 
@@ -17,7 +17,7 @@ Add to your MCP host's config (e.g. Claude Desktop's `claude_desktop_config.json
   "mcpServers": {
     "attestify": {
       "command": "npx",
-      "args": ["-y", "@attestifyagent/attestify-mcp"],
+      "args": ["-y", "attestify-mcp"],
       "env": {
         "ATTESTIFY_BASE_URL": "https://attestifyos.com",
         "ATTESTIFY_API_KEY":  "<your-tenant-api-key>"

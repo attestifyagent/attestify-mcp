@@ -4,7 +4,7 @@
 // External consumers (tests, CI scripts, other server entrypoints) can
 // import from this file without knowing the internal directory layout:
 //
-//   import { callResearchTool, RESEARCH_TOOL_DEFINITION } from '@attestifyagent/attestify-mcp';
+//   import { callResearchTool, RESEARCH_TOOL_DEFINITION } from 'attestify-mcp';
 //
 // The MCP stdio server entrypoint is at ./server.js and is invoked via
 // the bin entry "attestify-mcp" defined in package.json.

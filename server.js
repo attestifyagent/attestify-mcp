@@ -11,7 +11,7 @@
 //     "mcpServers": {
 //       "attestify": {
 //         "command": "npx",
-//         "args": ["-y", "@attestifyagent/attestify-mcp"],
+//         "args": ["-y", "attestify-mcp"],
 //         "env": {
 //           "ATTESTIFY_BASE_URL": "https://attestifyos.com",
 //           "ATTESTIFY_API_KEY":  "<your-tenant-api-key>"
