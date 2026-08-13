@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.attestifyagent/attestify-mcp",
+  "description": "MCP stdio server for Attestify OS. Exposes attestify_research (and future first-party agents) as callable MCP tools, backed by governed execution, on-chain receipts, and output verification.",
+  "title": "Attestify OS",
+  "websiteUrl": "https://attestifyos.com",
+  "repository": {
+    "url": "https://github.com/attestifyagent/attestify-mcp",
+    "source": "github"
+  },
+  "version": "0.1.6",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "attestify-mcp",
+      "version": "0.1.6",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "ATTESTIFY_BASE_URL",
+          "description": "Base URL of the deployed Attestify app.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "https://attestifyos.com"
+        },
+        {
+          "name": "ATTESTIFY_API_KEY",
+          "description": "Tenant API key issued via POST /api/keys, sent as X-API-Key on /api/run calls.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
