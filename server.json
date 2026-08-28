@@ -1,20 +1,20 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.attestifyagent/attestify-mcp",
-  "description": "MCP stdio server for Attestify OS — governed agent execution with on-chain receipts.",
+  "description": "MCP stdio server for Attestify OS — governed agent execution with on-chain receipts, and Attestify Trust: no-wallet agent identity + signed evidence.",
   "title": "Attestify OS",
   "websiteUrl": "https://attestifyos.com",
   "repository": {
     "url": "https://github.com/attestifyagent/attestify-mcp",
     "source": "github"
   },
-  "version": "0.1.7",
+  "version": "0.2.0",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "attestify-mcp",
-      "version": "0.1.7",
+      "version": "0.2.0",
       "transport": {
         "type": "stdio"
       },
@@ -29,6 +29,18 @@
         {
           "name": "ATTESTIFY_API_KEY",
           "description": "Tenant API key issued via POST /api/keys, sent as X-API-Key on /api/run calls.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "TRUST_AGENT_ID",
+          "description": "Attestify Trust agent ID, from a one-time `npx attestify trust-init` run. Enables attestify_trust_submit_evidence and attestify_trust_verify.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "TRUST_PRIVATE_KEY",
+          "description": "That agent's Ed25519 private key (base64url), from the same trust-init run. Never leaves this server except as a signature.",
           "isRequired": false,
           "isSecret": true
         }
