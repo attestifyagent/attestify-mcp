@@ -1,20 +1,20 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.attestifyagent/attestify-mcp",
-  "description": "MCP stdio server for Attestify OS — governed agent execution with on-chain receipts, and Attestify Trust: no-wallet agent identity + signed evidence.",
+  "description": "MCP stdio server for Attestify OS — governed agent execution and Attestify Trust signed evidence.",
   "title": "Attestify OS",
   "websiteUrl": "https://attestifyos.com",
   "repository": {
     "url": "https://github.com/attestifyagent/attestify-mcp",
     "source": "github"
   },
-  "version": "0.2.0",
+  "version": "0.2.1",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "attestify-mcp",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "transport": {
         "type": "stdio"
       },

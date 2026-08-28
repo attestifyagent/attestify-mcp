@@ -1,6 +1,6 @@
 {
   "name": "attestify-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "mcpName": "io.github.attestifyagent/attestify-mcp",
   "description": "The only agent execution layer that enforces governance before consequences land. x402-native paid execution, financial control plane, immutable receipts, output verification, agent reputation, memory continuity, and Attestify Trust (no-wallet agent identity + signed evidence). Exposes attestify_research and attestify_trust_submit_evidence/attestify_trust_verify as callable MCP tools for Claude Desktop, Cursor, Windsurf, and any MCP-compatible host.",
   "type": "module",
